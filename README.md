@@ -8,20 +8,25 @@
 
 body{
 margin:0;
-background:#0f172a;
+background:#1e1b4b;
 font-family:sans-serif;
 color:white;
 text-align:center;
+}
+
+h2{
+margin:10px;
 }
 
 #game{
 width:420px;
 height:600px;
 margin:auto;
-background:linear-gradient(#1e293b,#020617);
+background:linear-gradient(#7c3aed,#312e81);
 position:relative;
 overflow:hidden;
 border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
 }
 
 #player{
@@ -29,6 +34,7 @@ position:absolute;
 bottom:20px;
 left:180px;
 font-size:60px;
+transition:0.1s;
 }
 
 .item{
@@ -37,42 +43,17 @@ font-size:32px;
 }
 
 #scoreBoard{
-padding:10px;
 font-size:20px;
 }
 
-#startScreen{
+#comboText{
 position:absolute;
-width:100%;
-height:100%;
-background:#020617;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-z-index:10;
-}
-
-button{
-padding:10px 20px;
-font-size:18px;
-border:none;
-border-radius:10px;
-background:#ef4444;
-color:white;
-cursor:pointer;
-}
-
-#gameOver{
-position:absolute;
-width:100%;
-height:100%;
-background:rgba(0,0,0,0.8);
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:40px;
 display:none;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-z-index:20;
+color:yellow;
 }
 
 </style>
@@ -80,25 +61,15 @@ z-index:20;
 
 <body>
 
-<h2>吉米娃娃接應援 ❤️</h2>
+<h2>🧸 吉米娃娃接應援 ❤️</h2>
 
 <div id="scoreBoard">
-分數：<span id="score">0</span>　
-Combo：<span id="combo">0</span>
+分數：<span id="score">0</span>
 </div>
 
 <div id="game">
 
-<div id="startScreen">
-<h1>🎤 吉米應援挑戰</h1>
-<button onclick="startGame()">開始遊戲</button>
-</div>
-
-<div id="gameOver">
-<h2>遊戲結束</h2>
-<h3 id="finalScore"></h3>
-<button onclick="restart()">再玩一次</button>
-</div>
+<div id="comboText"></div>
 
 <div id="player">🧸</div>
 
@@ -106,106 +77,66 @@ Combo：<span id="combo">0</span>
 
 <script>
 
-let player = document.getElementById("player")
-let game = document.getElementById("game")
+let player=document.getElementById("player")
+let game=document.getElementById("game")
 
-let score = 0
-let combo = 0
-let gameRunning = false
+let score=0
+let combo=0
 
-let types = ["❤️","🎤","🏁","⭐","🪨"]
+let types=["❤️","🎤","🏁","⭐","🪨","👑"]
 
-function startGame(){
+function spawn(){
 
-document.getElementById("startScreen").style.display="none"
+drop()
 
-score=0
-combo=0
-gameRunning=true
-
-spawnLoop()
-
-setTimeout(endGame,30000)
+setTimeout(spawn,800)
 
 }
 
-function restart(){
+spawn()
 
-document.getElementById("gameOver").style.display="none"
-
-score=0
-combo=0
-
-document.getElementById("score").innerText=0
-document.getElementById("combo").innerText=0
-
-gameRunning=true
-
-spawnLoop()
-
-setTimeout(endGame,30000)
-
-}
-
-function endGame(){
-
-gameRunning=false
-
-document.getElementById("finalScore").innerText=
-"你的分數："+score
-
-document.getElementById("gameOver").style.display="flex"
-
-}
-
-function spawnLoop(){
-
-if(!gameRunning) return
-
-dropItem()
-
-setTimeout(spawnLoop,800)
-
-}
-
-function dropItem(){
+function drop(){
 
 let item=document.createElement("div")
+
 item.className="item"
 
 let type=types[Math.floor(Math.random()*types.length)]
 
 item.innerHTML=type
+
 item.dataset.type=type
 
 item.style.left=Math.random()*380+"px"
+
 item.style.top="0px"
 
 game.appendChild(item)
 
 let fall=setInterval(()=>{
 
-if(!gameRunning){
-clearInterval(fall)
-item.remove()
-return
-}
-
 let y=parseInt(item.style.top)
+
 item.style.top=y+5+"px"
 
 let playerRect=player.getBoundingClientRect()
+
 let itemRect=item.getBoundingClientRect()
 
 if(
+
 itemRect.bottom>playerRect.top &&
+
 itemRect.left<playerRect.right &&
+
 itemRect.right>playerRect.left
+
 ){
 
-handleScore(type)
+scoreHandle(type)
 
 item.remove()
+
 clearInterval(fall)
 
 }
@@ -213,9 +144,9 @@ clearInterval(fall)
 if(y>600){
 
 combo=0
-document.getElementById("combo").innerText=combo
 
 item.remove()
+
 clearInterval(fall)
 
 }
@@ -224,36 +155,52 @@ clearInterval(fall)
 
 }
 
-function handleScore(type){
+function scoreHandle(type){
 
 if(type=="❤️"){score+=10;combo++}
 if(type=="🎤"){score+=20;combo++}
 if(type=="🏁"){score+=30;combo++}
 if(type=="⭐"){score+=50;combo++}
+if(type=="👑"){score+=100;combo++}
 
-if(type=="🪨"){
-score-=20
-combo=0
-}
+if(type=="🪨"){score-=20;combo=0}
 
 document.getElementById("score").innerText=score
-document.getElementById("combo").innerText=combo
+
+if(combo>=5){
+
+let comboText=document.getElementById("comboText")
+
+comboText.innerText="COMBO x"+combo
+
+comboText.style.display="block"
+
+setTimeout(()=>{
+
+comboText.style.display="none"
+
+},800)
 
 }
 
-document.addEventListener("mousemove",movePlayer)
+}
+
+document.addEventListener("mousemove",move)
 
 document.addEventListener("touchmove",e=>{
-movePlayer(e.touches[0])
+
+move(e.touches[0])
+
 })
 
-function movePlayer(e){
+function move(e){
 
 let rect=game.getBoundingClientRect()
 
 let x=e.clientX-rect.left-30
 
 if(x<0)x=0
+
 if(x>380)x=380
 
 player.style.left=x+"px"
